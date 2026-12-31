@@ -9,6 +9,8 @@ from app.schemas.rag import Chunk
 class AgentState(MessagesState):
     """State of the main agent graph. Messages come from MessagesState."""
 
+    summary: Annotated[str, Field(description="Summary of older messages the model no longer sees")]
+    summarized: Annotated[int, Field(description="Number of messages covered by the summary")]
     retries: Annotated[int, Field(description="Grounding retries used for the current question, 0 or 1")]
     feedback: Annotated[str, Field(description="Unsupported claim from a failed check, passed to the retry")]
 

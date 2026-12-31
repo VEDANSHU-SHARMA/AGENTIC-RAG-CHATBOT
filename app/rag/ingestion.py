@@ -1,3 +1,5 @@
+"""Document loading and recursive text chunking for PDF, DOCX, TXT, and MD files."""
+
 from functools import partial
 from pathlib import Path
 
@@ -15,6 +17,21 @@ LOADERS = {
 
 
 def load_chunks(path):
+    """Load and split a supported document into chunk tuples.
+
+    Supports `.pdf`, `.docx`, `.txt`, and `.md` (UTF-8), using `settings.chunk_size`
+    and `settings.chunk_overlap`.
+
+    Args:
+        path: Local file path to load.
+
+    Returns:
+        List of `(page_number, chunk_text)` tuples with 1-based page numbers
+        (always `1` for formats without page metadata).
+
+    Raises:
+        ValueError: If the file extension is not in `LOADERS`.
+    """
     path = Path(path)
     loader = LOADERS.get(path.suffix.lower())
     if not loader:

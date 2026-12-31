@@ -10,6 +10,8 @@ requires-python = ">=3.11"
 dependencies = [
     "ddgs",
     "docx2txt",
+    "fastapi",
+    "flashrank>=0.2.10",
     "langchain-chroma",
     "langchain-community",
     "langchain-ollama",
@@ -18,7 +20,9 @@ dependencies = [
     "langgraph-checkpoint-sqlite",
     "pydantic-settings",
     "pymupdf",
-    "python-docx>=1.2.0",
+    "python-multipart",
     "requests",
     "streamlit",
+    "tokenizers<1",
+    "uvicorn",
 ]

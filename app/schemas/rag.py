@@ -17,13 +17,15 @@ class RagArtifact(TypedDict):
     chunks: Annotated[list[Chunk], Field(description="Relevant chunks only, empty if none were found")]
 
 
-class Grade(BaseModel):
-    """Decide whether a document chunk helps answer the request.
+class Grades(BaseModel):
+    """Decide which document chunks help answer the request.
 
-    Judge only the given text. A shared word alone does not make it relevant.
+    Judge only the given text. A shared word alone does not make a chunk relevant.
     """
 
-    relevant: bool = Field(description="True if the text helps answer the request, even partly")
+    relevant_ids: list[int] = Field(
+        description="Numbers of the chunks that help answer the request, even partly, empty if none do"
+    )
 
 
 class Grounding(BaseModel):

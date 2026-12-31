@@ -9,10 +9,10 @@ from app.config import settings
 from app.rag.crag import corrective_search
 from app.rag.grading import format_chunks
 from app.rag.retrieval import all_chunks
+from app.rag.summarize import summarize_chunks
 from app.schemas.rag import RagArtifact
 
 NOT_FOUND = "No relevant information found in the uploaded documents."
-SUMMARY_LIMIT = 20000
 
 OPERATIONS = {
     "add": operator.add,
@@ -45,7 +45,7 @@ def summarize_documents(config: RunnableConfig, file_name: str = ""):
     """Read the uploaded documents as a whole to summarise or outline them.
 
     Use for requests like "summarise this", "what is this document about" or "list all topics".
-    Use rag_tool instead for a specific fact. Cover every module or section in order. Summarise only the returned text and cite [file, page].
+    Use rag_tool instead for a specific fact. The summary is shown to the user directly.
 
     Args:
         file_name: Part of a file name to limit the summary to one file, or empty for all files.
@@ -53,13 +53,8 @@ def summarize_documents(config: RunnableConfig, file_name: str = ""):
     chunks = all_chunks(config["configurable"]["thread_id"], file_name)
     if not chunks:
         return NOT_FOUND, RagArtifact(chunks=[])
-    total = sum(len(c["text"]) for c in chunks)
-    count = min(len(chunks), max(1, len(chunks) * SUMMARY_LIMIT // total))
-    selected = [chunks[i * len(chunks) // count] for i in range(count)]
-    content = format_chunks(selected)
-    if count < len(chunks):
-        content = "Only part of the document is shown, say so in the summary.\n\n" + content
-    return content, RagArtifact(chunks=selected)
+    content = summarize_chunks(chunks)
+    return content, RagArtifact(chunks=chunks)
 
 
 @tool
@@ -76,7 +71,7 @@ def web_search(query: str) -> str:
     """
     try:
         ddgs = DDGS()
-        # Agar query mein 'news' ya 'latest' ho toh news search use karo
+        # Use news search when query asks for news or latest updates
         if "news" in query.lower() or "latest" in query.lower():
             results = ddgs.news(query, region="in-en", max_results=5)
         else:
